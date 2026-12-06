@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');const vm=require('node:vm');const path=require('node:path');
 const classes={};global.HTMLElement=class{attachShadow(){this.shadowRoot={innerHTML:''};}};global.customElements={get:k=>classes[k],define:(k,v)=>classes[k]=v};
-vm.runInThisContext(fs.readFileSync(path.join(__dirname,'../www/print-registry-cost-card.js'),'utf8'));
+vm.runInThisContext(fs.readFileSync(path.join(__dirname,'../custom_components/print_registry/frontend/print-registry-cost-card.js'),'utf8'));
 const card=new classes['print-registry-filament-card']();card.setConfig({printer:'QIDI Q2'});
 const states={'sensor.spoolman_spool_1':{state:'330.9',attributes:{unit_of_measurement:'g'}},'sensor.spoolman_spool_4':{state:'639.9',attributes:{unit_of_measurement:'g'}},'sensor.salon_qidiq2_current_print_state':{state:'printing'}};
 card._hass={states};const j={status:'in_progress',multi_color:true,expected_tools:2,material_plan:[{id:1,planned_grams:11.89},{id:4,planned_grams:126.27}],materials:[{id:4,grams:25}]};

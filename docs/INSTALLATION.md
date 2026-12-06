@@ -21,19 +21,17 @@ Replace `<archive-name>` with the actual filename before running the command. In
 
 A fresh installation requires creating/configuring the integration entry. The existing README does not document the exact setup form, so this draft does not invent its fields.
 
-## Dashboard resources
+## Install with HACS
 
-Register the following as JavaScript modules in Lovelace. For version 0.2.8, the proposed consistent cache-busting URLs are:
+Add `https://github.com/szarlih/ha-3d-print-registry` under HACS custom repositories with category Integration. Download the released version, restart Home Assistant, then add 3D Print Registry in Devices & services if this is a fresh installation.
 
-| Resource |
-| --- |
-| `/local/print-registry-card.js?v=0.2.8` |
-| `/local/print-registry-cost-card.js?v=0.2.8` |
-| `/local/print-registry-box-card.js?v=0.2.8` |
-| `/local/print-registry-events-card.js?v=0.2.8` |
-| `/local/print-registry-automation-card.js?v=0.2.8` |
+## Upgrade from 0.2.8
 
-The filament card is registered by the cost-card module; it does not require another resource. Avoid duplicate registrations. Refresh the browser after updating resources.
+Back up the existing database and configuration. Before restarting with 0.2.9, remove the five legacy `/local/print-registry-*.js` entries from dashboard Resources. Do not remove dashboard card definitions or the integration entry. The new modules are registered automatically at `/print_registry/`; refresh the browser after restart. Existing card YAML and database paths remain unchanged. Old files in /config/www may be removed after confirming the upgrade, but are not used by the new integration. If rolling back, restore the previous matching files and manual resource entries.
+
+## Dashboard cards
+
+No manual resource registration is required. Optional telemetry entity overrides in the existing card YAML remain supported. Existing site-specific defaults are retained for backward compatibility; other installations should supply their own entity IDs.
 
 Known card examples:
 

@@ -23,5 +23,5 @@ class RegistryFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 self._abort_if_unique_id_configured()
                 return self.async_create_entry(title=user_input['name'], data=user_input)
         defaults = user_input or {}
-        fields = {'name':'QIDI Q2','moonraker':'http://128.128.64.40:7125','api_key':'','spoolman':'http://128.128.64.5:7912','energy_entity':'sensor.salon_qidiq2_qidi_q2','price_entity':'input_number.energia_cena_za_kwh'}
+        fields = {'name':'QIDI Q2','moonraker':'http://printer.local:7125','api_key':'','spoolman':'http://spoolman.local:7912','energy_entity':'','price_entity':''}
         return self.async_show_form(step_id='user', data_schema=vol.Schema({vol.Required(k,default=defaults.get(k,v)):str for k,v in fields.items()}), errors=errors)
