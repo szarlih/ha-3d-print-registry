@@ -47,7 +47,9 @@ jobs:
       - name: Python unit tests
         run: python -m unittest discover -s tests -p 'test_*.py' -v
       - name: JavaScript unit tests
-        run: node tests/test_filament_card.js
+        run: |
+          node tests/test_filament_card.js
+          node tests/test_history_card.js
   hacs:
     name: HACS validation
     runs-on: ubuntu-latest

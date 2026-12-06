@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.10
+
+- Fix history card crash while loading or when no jobs match the filter.
+- Preserve per-job pause statistics and add regression tests for empty and populated views.
+
 ## 0.2.9
 
 - Bundle frontend cards inside the integration for HACS distribution.

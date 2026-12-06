@@ -648,7 +648,7 @@ async def async_setup(hass, config):
         for name in files
     ])
     for name in files:
-        add_extra_js_url(hass, f"/print_registry/{name}?v=0.2.9")
+        add_extra_js_url(hass, f"/print_registry/{name}?v=0.2.10")
     websocket_api.async_register_command(hass,ws_permissions)
     websocket_api.async_register_command(hass,ws_automation)
     websocket_api.async_register_command(hass,ws_rediagnose)
