@@ -1,0 +1,1 @@
+DOMAIN = 'print_registry'
