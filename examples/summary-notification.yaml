@@ -1,0 +1,32 @@
+alias: QIDI Q2 - podsumowanie Print Registry
+triggers:
+  - trigger: event
+    event_type: print_registry_event
+    event_data:
+      printer: QIDI Q2
+      kind: print_summary
+actions:
+  - variables:
+      s: '{{ trigger.event.data.statistics or {} }}'
+      a: '{{ trigger.event.data.accounting or {} }}'
+      title: "QIDI Q2 - {{ 'wydruk zakończony' if trigger.event.data.result == 'complete' else 'wydruk anulowany' }}"
+      message: |-
+        Plik: {{ trigger.event.data.filename }}
+        Pauzy w dostępnym logu: {{ s.get('pauses', 'brak danych') }}
+        Potwierdzone automatyczne wznowienia: {{ s.get('automatic', 'brak danych') }}
+        Czas pauz: {{ s.get('pause_seconds', 'brak danych') }} s
+        Materiał: {{ a.get('grams') if a.get('grams') is not none else 'brak danych' }} g
+        Energia: {{ a.get('energy_kwh') if a.get('energy_kwh') is not none else 'brak danych' }} kWh
+        Koszt: {{ a.get('total_cost') if a.get('total_cost') is not none else 'brak danych' }} zł
+  - parallel:
+      - action: notify.mobile_app_poco_f5_pro_kasia
+        data: &summary
+          title: '{{ title }}'
+          message: '{{ message }}'
+          data:
+            tag: qidi_q2_pause
+            channel: Drukarka 3D
+            clickAction: /druk-3d/historia
+      - action: notify.mobile_app_poco_f5_pro
+        data: *summary
+mode: queued

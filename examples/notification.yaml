@@ -1,0 +1,36 @@
+alias: QIDI Q2 - interwencja Print Registry
+triggers:
+  - trigger: event
+    event_type: print_registry_event
+    event_data:
+      printer: QIDI Q2
+      kind: auto_blocked
+  - trigger: event
+    event_type: print_registry_event
+    event_data:
+      printer: QIDI Q2
+      kind: error
+conditions: []
+actions:
+  - delay: '00:00:30'
+  - condition: template
+    value_template: >-
+      {{ states('sensor.salon_qidiq2_current_print_state') in ['paused','error']
+         and states('sensor.salon_qidiq2_filename') == trigger.event.data.filename }}
+  - parallel:
+      - action: notify.mobile_app_poco_f5_pro_kasia
+        data: &alert
+          title: 'QIDI Q2 - wymagana interwencja'
+          message: >-
+            Plik: {{ trigger.event.data.filename }}.
+            Druk nie został wznowiony. Sprawdź Log i filament.
+          data:
+            priority: high
+            ttl: 0
+            tag: qidi_q2_pause
+            channel: Drukarka 3D
+            clickAction: /druk-3d/log
+      - action: notify.mobile_app_poco_f5_pro
+        data: *alert
+mode: parallel
+max: 10
