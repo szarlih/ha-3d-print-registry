@@ -9,5 +9,9 @@
     "recorder",
     "websocket_api"
   ],
-  "codeowners": []
+  "codeowners": [
+    "@szarlih"
+  ],
+  "documentation": "https://github.com/szarlih/ha-3d-print-registry",
+  "issue_tracker": "https://github.com/szarlih/ha-3d-print-registry/issues"
 }

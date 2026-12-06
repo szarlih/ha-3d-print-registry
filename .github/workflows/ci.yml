@@ -1,0 +1,47 @@
+name: CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Python, JavaScript and manifest checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate Python syntax
+        run: python -m compileall -q custom_components tests
+      - name: Validate JavaScript syntax
+        run: find www tests -name '*.js' -print0 | xargs -0 -r -n1 node --check
+      - name: Validate manifest and JSON files
+        run: |
+          python - <<'PY'
+          import json, pathlib, re
+          root = pathlib.Path('custom_components/print_registry')
+          for p in root.rglob('*.json'):
+              json.loads(p.read_text(encoding='utf-8'))
+          m = json.loads((root / 'manifest.json').read_text())
+          assert m['domain'] == root.name
+          assert re.fullmatch(r'\d+\.\d+\.\d+', m['version'])
+          for key in ('name', 'documentation', 'issue_tracker', 'codeowners', 'iot_class'):
+              assert m.get(key), key
+          PY
+      - name: Python unit tests
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - name: JavaScript unit tests
+        run: node tests/test_filament_card.js

@@ -1,0 +1,76 @@
+name: Publish release
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: verify
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Resolve release version
+        id: version
+        run: |
+          python - <<'PY'
+          import json, re, os
+          v = json.load(open('custom_components/print_registry/manifest.json'))['version']
+          if not re.fullmatch(r'\d+\.\d+\.\d+', v):
+              raise SystemExit('Expected a stable X.Y.Z manifest version')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              print(f'tag=v{v}', file=f)
+              print(f'version={v}', file=f)
+          PY
+      - name: Verify release does not already exist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite it."
+            exit 1
+          fi
+          if git show-ref --verify --quiet "refs/tags/$TAG"; then
+            test "$(git rev-parse "$TAG^{commit}")" = "$GITHUB_SHA"
+          fi
+      - name: Build installation archive
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          python - <<'PY'
+          import os, pathlib, zipfile
+          name = 'print_registry_' + os.environ['VERSION'] + '.zip'
+          with zipfile.ZipFile(name, 'w', zipfile.ZIP_DEFLATED) as z:
+              for root in ('custom_components/print_registry', 'www', 'examples'):
+                  for p in sorted(pathlib.Path(root).rglob('*')):
+                      if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc':
+                          z.write(p, p.as_posix())
+              for name_in_zip in ('README.md', 'CHANGELOG.md'):
+                  z.write(name_in_zip)
+          with zipfile.ZipFile(name) as z:
+              assert z.testzip() is None
+              assert 'custom_components/print_registry/manifest.json' in z.namelist()
+              assert 'www/print-registry-card.js' in z.namelist()
+          PY
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: gh release create "$TAG" "print_registry_$VERSION.zip" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
