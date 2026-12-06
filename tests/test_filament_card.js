@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');const vm=require('node:vm');const path=require('node:path');
+const classes={};global.HTMLElement=class{attachShadow(){this.shadowRoot={innerHTML:''};}};global.customElements={get:k=>classes[k],define:(k,v)=>classes[k]=v};
+vm.runInThisContext(fs.readFileSync(path.join(__dirname,'../www/print-registry-cost-card.js'),'utf8'));
+const card=new classes['print-registry-filament-card']();card.setConfig({printer:'QIDI Q2'});
+const states={'sensor.spoolman_spool_1':{state:'330.9',attributes:{unit_of_measurement:'g'}},'sensor.spoolman_spool_4':{state:'639.9',attributes:{unit_of_measurement:'g'}},'sensor.salon_qidiq2_current_print_state':{state:'printing'}};
+card._hass={states};const j={status:'in_progress',multi_color:true,expected_tools:2,material_plan:[{id:1,planned_grams:11.89},{id:4,planned_grams:126.27}],materials:[{id:4,grams:25}]};
+card.data={online:true,jobs:[j],box:{slot:3,active_id:4},mapping:{2:1,3:4},spools:[{id:1,name:'CYAN',weight:1000,color:'2BE0F7'},{id:4,name:'GRAY',weight:1000,color:'616161'}]};
+const render=()=>{card.draw();return card.shadowRoot.innerHTML;};let h=render();assert.match(h,/CYAN/);assert.match(h,/GRAY/);assert.match(h,/11,9 g/);assert.match(h,/126,3 g/);assert.match(h,/Zużycie: — g/);assert.equal((h.match(/class="tag">Aktywny/g)||[]).length,1);
+card.data.box={slot:2,active_id:1};h=render();assert.match(h,/CYAN[\s\S]*?class="tag">Aktywny/);
+card.data.box={slot:null,active_id:1};assert.match(render(),/Aktywny wg Spoolmana/);
+states.sensor_salon_dummy={};states['sensor.salon_qidiq2_current_print_state'].state='standby';h=render();assert.match(h,/Ostatnio aktywny/);assert.doesNotMatch(h,/GRAY/);
+states['sensor.salon_qidiq2_current_print_state'].state='printing';j.material_plan=[];h=render();assert.match(h,/Niepełne mapowanie/);
+card.data.online=false;h=render();assert.match(h,/Drukarka offline/);assert.doesNotMatch(h,/Plan:/);
+console.log('Filament card: 6 simulated scenarios passed');
+const cost=new classes['print-registry-cost-card']();cost.setConfig({printer:'QIDI Q2'});cost.job={status:'printing',energy_cost:.14,materials:[{id:1,name:'STALE'},{id:4,name:'GRAY'}],live_estimate:{grams:5,material_cost:.25,multi_color:false,materials:[{id:4,name:'GRAY',grams:5,rate:.05}]}};cost.draw();assert.match(cost.shadowRoot.innerHTML,/~0,39 zł/);assert.match(cost.shadowRoot.innerHTML,/~5,0 g/);assert.doesNotMatch(cost.shadowRoot.innerHTML,/STALE/);console.log('Cost card: estimate scenario passed');
