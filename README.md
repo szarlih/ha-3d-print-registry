@@ -2,7 +2,7 @@
 
 An experimental Home Assistant integration for recording 3D print jobs, tracking material consumption and energy costs, and diagnosing printer events. Designed around Moonraker, Spoolman and the QIDI Q2 workflow.
 
-**Current documented version: 0.2.9**
+**Current documented version: 0.2.10**
 
 > Experimental software. Local accounting tests have been reported for earlier releases, but end-to-end testing against a live Home Assistant, printer and Spoolman installation is not documented. Validate the integration in your environment before relying on its results.
 
