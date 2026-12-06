@@ -7,6 +7,6 @@
 5. The workflow reruns CI and publishes the version from the manifest, with a `v` prefix. Existing releases are never overwritten.
 6. Verify the release and installation manually.
 
-The release contains an installation ZIP with the integration, dashboard JavaScript and examples. Extract it into the HA configuration directory according to the installation guide. This project is not yet a complete HACS distribution: required frontend files are outside the integration directory.
+The release contains an installation ZIP with the integration, dashboard JavaScript and examples. Extract it into the HA configuration directory according to the installation guide. HACS can install the integration directory, including bundled frontend modules, from the tagged release source. The optional ZIP remains available for manual installations. HACS validation is required before publication.
 
 CI checks syntax and metadata, and runs the existing Python and JavaScript tests. It does not replace live Home Assistant testing. No secrets or personal access token are required; publication uses the repository's workflow token with contents write permission only in the publishing job.

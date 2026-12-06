@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.9
+
+- Bundle frontend cards inside the integration for HACS distribution.
+- Register frontend resources automatically; preserve existing card YAML and registry database paths.
+- Replace installation-specific backend configuration defaults with generic examples.
+- Keep manual ZIP installation available; remove legacy dashboard resource entries during migration.
+
 Condensed history derived from the existing README. Dates are not supplied in that source. Historical installation instructions are intentionally omitted; use the current installation guide.
 
 ## 0.2.8

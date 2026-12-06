@@ -57,7 +57,7 @@ jobs:
           import os, pathlib, zipfile
           name = 'print_registry_' + os.environ['VERSION'] + '.zip'
           with zipfile.ZipFile(name, 'w', zipfile.ZIP_DEFLATED) as z:
-              for root in ('custom_components/print_registry', 'www', 'examples'):
+              for root in ('custom_components/print_registry', 'examples', 'docs'):
                   for p in sorted(pathlib.Path(root).rglob('*')):
                       if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc':
                           z.write(p, p.as_posix())
@@ -66,7 +66,7 @@ jobs:
           with zipfile.ZipFile(name) as z:
               assert z.testzip() is None
               assert 'custom_components/print_registry/manifest.json' in z.namelist()
-              assert 'www/print-registry-card.js' in z.namelist()
+              assert 'custom_components/print_registry/frontend/print-registry-card.js' in z.namelist()
           PY
       - name: Publish GitHub release
         env:

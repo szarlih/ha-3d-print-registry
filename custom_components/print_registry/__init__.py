@@ -7,6 +7,9 @@ import re
 import time
 from urllib.parse import quote
 import voluptuous as vol
+from pathlib import Path
+from homeassistant.components.http import StaticPathConfig
+from homeassistant.components.frontend import add_extra_js_url
 
 from homeassistant.components import websocket_api
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -637,6 +640,15 @@ async def ws_rediagnose(hass,connection,msg):
 
 async def async_setup(hass, config):
     hass.data.setdefault(DOMAIN,{})
+    # Register once per HA process, independently of printer connectivity.
+    frontend = Path(__file__).parent / "frontend"
+    files = ["print-registry-card.js","print-registry-cost-card.js","print-registry-box-card.js","print-registry-events-card.js","print-registry-automation-card.js"]
+    await hass.http.async_register_static_paths([
+        StaticPathConfig(f"/print_registry/{name}", str(frontend / name), False)
+        for name in files
+    ])
+    for name in files:
+        add_extra_js_url(hass, f"/print_registry/{name}?v=0.2.9")
     websocket_api.async_register_command(hass,ws_permissions)
     websocket_api.async_register_command(hass,ws_automation)
     websocket_api.async_register_command(hass,ws_rediagnose)

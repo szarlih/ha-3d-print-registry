@@ -2,7 +2,7 @@
 
 An experimental Home Assistant integration for recording 3D print jobs, tracking material consumption and energy costs, and diagnosing printer events. Designed around Moonraker, Spoolman and the QIDI Q2 workflow.
 
-**Current documented version: 0.2.8**
+**Current documented version: 0.2.9**
 
 > Experimental software. Local accounting tests have been reported for earlier releases, but end-to-end testing against a live Home Assistant, printer and Spoolman installation is not documented. Validate the integration in your environment before relying on its results.
 
@@ -21,10 +21,10 @@ An experimental Home Assistant integration for recording 3D print jobs, tracking
 ## Quick start
 
 1. Finish any active print and back up your Home Assistant configuration, registry database and Spoolman database.
-2. Obtain the installation ZIP corresponding to your intended version, if available.
-3. Extract the archive into `/config`, preserving its directory structure, and restart Home Assistant.
+2. Add this repository to HACS as a custom Integration repository and download the intended release, or use the manual installation ZIP.
+3. For ZIP installation, extract into `/config`. For upgrades from 0.2.8, remove the old manual Print Registry JavaScript resources before restarting Home Assistant.
 4. Configure the integration and its printer, inventory and energy data sources.
-5. Register the Lovelace JavaScript resources and add the desired cards.
+5. Refresh the browser and add the desired cards. JavaScript modules are registered automatically.
 6. Verify physical spool mappings and accounting before enabling automatic synchronization.
 
 See the [installation guide](docs/INSTALLATION.md) for details.
@@ -48,4 +48,4 @@ Automatic resume cannot establish that a physical printer fault has cleared. Use
 
 ## Project status
 
-This documentation describes the capabilities reported in the existing project README through version 0.2.8. Supported Home Assistant and firmware versions, release distribution and licensing require confirmation before publication.
+This documentation describes the capabilities reported in the existing project README through version 0.2.9. Supported Home Assistant and firmware versions, release distribution and licensing require confirmation before publication.
