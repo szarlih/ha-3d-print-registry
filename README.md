@@ -18,7 +18,9 @@ An experimental Home Assistant integration for recording 3D print jobs, tracking
 - Lovelace cards for history, costs, filaments, box management, events and automation settings.
 - Optional Home Assistant notifications for printer events and print summaries.
 
-## Quick start
+## Install
+
+[![Open Marketplace repository on My Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=szarlih&repository=ha-3d-print-registry&category=integration)
 
 1. Finish any active print and back up your Home Assistant configuration, registry database and Spoolman database.
 2. Add this repository to HACS as a custom Integration repository and download the intended release, or use the manual installation ZIP.
