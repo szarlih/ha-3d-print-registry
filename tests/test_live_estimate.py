@@ -44,3 +44,17 @@ class LiveEstimateTests(unittest.TestCase):
         self.assertEqual(r['material_source'],'spool_history')
         self.assertEqual([m['id'] for m in r['live_display_materials']],[3])
         self.assertEqual(r['materials'][0]['grams'],0)
+    def test_live_inventory_two_spools(self):
+        self.j['metadata']['used_extruders']=[0,1]
+        self.j['material_plan'].append({'id':1,'tool':1,'planned_grams':12,'planned_mm':4000})
+        from contextlib import closing
+        with closing(engine.load_db(self.path)) as db:
+            engine.record_inventory(self.path,T-1,[{'id':1,'used_weight':100},{'id':3,'used_weight':200}])
+            a=2000*engine.grams_per_mm(engine.snapshot(1,SPOOL))
+            b=3000*engine.grams_per_mm(engine.snapshot(3,SPOOL2))
+            engine.record_inventory(self.path,T+610,[{'id':1,'used_weight':100+a},{'id':3,'used_weight':200+b}])
+        r=self.save()
+        self.assertEqual(r['material_source'],'spool_snapshot')
+        self.assertAlmostEqual(r['grams'],a+b)
+        self.assertEqual(len(r['materials']),2)
+        self.assertIsNone(r['live_estimate'])
