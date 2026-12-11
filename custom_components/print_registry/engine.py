@@ -385,7 +385,7 @@ def save(path, jobs, spools, energy, price, now, history=None, energy_entity='',
                             material_cost=sum(m.get('cost') or 0 for m in materials)
             if not manual and not corrected and grams is None and len(materials)>1:
                 # Reject windows with other known print jobs near either boundary.
-                competing=any(str(other.get('job_id'))!=jid and number(other.get('start_time'),True) is not None and start and end and other['start_time']<=finish+120 and (other.get('end_time') or now)>=start-75 for other in incoming.values())
+                competing=any(str(other.get('job_id'))!=jid and number(other.get('start_time'),True) is not None and start and finish and other['start_time']<=finish+120 and (other.get('end_time') or now)>=start-75 for other in incoming.values())
                 values=None if competing else inventory_allocation(db,start,finish,materials,length,active=active)
                 if values is not None:
                     material_source='spool_snapshot'
