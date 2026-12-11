@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Use validated inventory samples for live multi-spool costs and show individual material costs.
+- Save QIDI Box spool assignments immediately on selection.
+- Update GitHub Actions to Node 24 and add manifest category.
+
 ## 0.2.10
 
 - Fix history card crash while loading or when no jobs match the filter.
