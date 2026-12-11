@@ -204,12 +204,15 @@ def record_inventory(path, ts, spools):
         db.execute('DELETE FROM inventory_samples WHERE ts < ?', (ts-14*86400,))
 
 
-def inventory_allocation(db, start, end, materials, length):
+def inventory_allocation(db, start, end, materials, length, *, active=False):
     if not start or not end or not length or len(materials)<2:
         return None
     db.execute('CREATE TABLE IF NOT EXISTS inventory_samples (ts REAL PRIMARY KEY, payload TEXT NOT NULL)')
     before=db.execute('SELECT ts,payload FROM inventory_samples WHERE ts BETWEEN ? AND ? ORDER BY ts DESC LIMIT 1',(start-75,start)).fetchone()
-    after=db.execute('SELECT ts,payload FROM inventory_samples WHERE ts BETWEEN ? AND ? ORDER BY ts LIMIT 1',(end,end+120)).fetchone()
+    if active:
+        after=db.execute('SELECT ts,payload FROM inventory_samples WHERE ts BETWEEN ? AND ? ORDER BY ts DESC LIMIT 1',(max(start,end-120),end)).fetchone()
+    else:
+        after=db.execute('SELECT ts,payload FROM inventory_samples WHERE ts BETWEEN ? AND ? ORDER BY ts LIMIT 1',(end,end+120)).fetchone()
     if not before or not after: return None
     a,b=json.loads(before[1]),json.loads(after[1])
     result={}
@@ -380,10 +383,10 @@ def save(path, jobs, spools, energy, price, now, history=None, energy_entity='',
                             m['cost']=d*m['rate'] if m.get('rate') is not None else None
                         if all(m.get('cost') is not None for m in materials if m['grams']>0):
                             material_cost=sum(m.get('cost') or 0 for m in materials)
-            if not active and not manual and not corrected and grams is None and len(materials)>1:
+            if not manual and not corrected and grams is None and len(materials)>1:
                 # Reject windows with other known print jobs near either boundary.
-                competing=any(str(other.get('job_id'))!=jid and number(other.get('start_time'),True) is not None and start and end and other['start_time']<=end+120 and (other.get('end_time') or now)>=start-75 for other in incoming.values())
-                values=None if competing else inventory_allocation(db,start,end,materials,length)
+                competing=any(str(other.get('job_id'))!=jid and number(other.get('start_time'),True) is not None and start and finish and other['start_time']<=finish+120 and (other.get('end_time') or now)>=start-75 for other in incoming.values())
+                values=None if competing else inventory_allocation(db,start,finish,materials,length,active=active)
                 if values is not None:
                     material_source='spool_snapshot'
                     grams=sum(values.values())
